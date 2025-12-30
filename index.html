@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Great Jaipur Heritage Quiz</title>
+    <style>
+        body { font-family: sans-serif; background: #fdf2e9; display: flex; justify-content: center; padding: 20px; }
+        #quiz-box { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 700px; width: 100%; }
+        .option { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #e07a5f; border-radius: 8px; cursor: pointer; text-align: left; background: none; font-size: 16px; }
+        .option:hover { background: #fbe9e7; }
+        .explanation { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; line-height: 1.5; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .wrong { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .next-btn { background: #3d405b; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; float: right; display: none; }
+        h3 { color: #3d405b; }
+        #progress { color: #81b29a; font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-box">
+    <div id="progress">Question 1 of 50</div>
+    <div id="question-container">
+        <h3 id="question-text"></h3>
+        <div id="options"></div>
+        <div id="explanation-box" class="explanation"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // HAWA MAHAL QUESTIONS (1-25)
+    { q: "In which year was Hawa Mahal built?", a: ["1727", "1799", "1850", "1699"], c: 1, e: "It was built in 1799 by Maharaja Sawai Pratap Singh." },
+    { q: "How many floors does Hawa Mahal have?", a: ["3", "5", "7", "9"], c: 1, e: "Hawa Mahal is a five-story pyramidal shaped monument." },
+    { q: "What is unique about the entrance to Hawa Mahal?", a: ["It has no door from the front", "It is underground", "It is made of solid gold", "There is no entrance"], c: 0, e: "The entrance is from the back side of the palace, not the front facade." },
+    { q: "Which architectural style is Hawa Mahal a fusion of?", a: ["Gothic and Mughal", "Hindu Rajput and Islamic Mughal", "Baroque and Indian", "Dravidian"], c: 1, e: "It combines Rajput (fluted columns, lotus motifs) and Mughal (filigree work, arches) styles." },
+    { q: "The 'Venturi Effect' in Hawa Mahal refers to what?", a: ["The way light enters", "The cooling air through narrow pipes", "The structural strength", "The drainage system"], c: 1, e: "As air passes through the small windows, the increase in velocity cools the air naturally." },
+    { q: "What is the top floor of Hawa Mahal called?", a: ["Vichitra Mandir", "Prakash Mandir", "Hawa Mandir", "Sharad Mandir"], c: 2, e: "The fifth floor is called Hawa Mandir, giving the building its name." },
+    { q: "What is the shape of Hawa Mahal's facade?", a: ["Circular", "Square", "Like a honeycomb", "Triangular"], c: 2, e: "Its 953 windows give it a distinct honeycomb appearance." },
+    { q: "Who was the primary architect?", a: ["Lal Chand Usta", "Jai Singh", "Mirza Ismail", "Edwin Lutyens"], c: 0, e: "Lal Chand Usta was the master designer behind the lattice work." },
+    { q: "Why are there no stairs to the upper floors?", a: ["They were destroyed", "They used elevators", "Only ramps were built for palanquins", "They used ladders"], c: 2, e: "Ramps were built so that the royal ladies' palanquins (sedan chairs) could be carried up easily." },
+    { q: "Hawa Mahal is part of which larger complex?", a: ["Amer Fort", "City Palace", "Nahargarh Fort", "Jaigarh Fort"], c: 1, e: "It was designed as an extension of the Royal City Palace." },
+    { q: "What color is Hawa Mahal painted?", a: ["Bright Yellow", "White", "Pink/Terracotta", "Deep Red"], c: 2, e: "It is painted pink, consistent with the rest of the 'Pink City'." },
+    { q: "The first floor is known for celebrating which season?", a: ["Monsoon", "Autumn", "Winter", "Spring"], c: 1, e: "The first floor is called Sharad Mandir (Autumn Temple), where celebrations were held." },
+    { q: "How thick is the wall of the Hawa Mahal at the top?", a: ["Less than a foot", "5 feet", "10 feet", "20 feet"], c: 0, e: "The structure is surprisingly thin at the top, only a few inches thick in some places." },
+    { q: "Hawa Mahal's windows are known as...", a: ["Gharanas", "Jharokhas", "Chhatris", "Baoris"], c: 1, e: "Jharokhas are overhanging enclosed balconies." },
+    { q: "Which deity did the builder worship?", a: ["Lord Krishna", "Lord Rama", "Lord Shiva", "Lord Hanuman"], c: 0, e: "Maharaja Sawai Pratap Singh was a great devotee of Krishna." },
+    { q: "What material is the latticework made of?", a: ["Wood", "Iron", "Stone", "Plastic"], c: 2, e: "The intricate screens are carved directly from sandstone." },
+    { q: "Which floor has a courtyard with a fountain?", a: ["1st floor", "3rd floor", "5th floor", "It has no courtyard"], c: 0, e: "The Sharad Mandir (1st floor) has a courtyard." },
+    { q: "What is the 2nd floor called?", a: ["Ratan Mandir", "Vichitra Mandir", "Prakash Mandir", "Hawa Mandir"], c: 1, e: "Vichitra Mandir is where the Maharaja used to pray." },
+    { q: "What is the 3rd floor called?", a: ["Ratan Mandir", "Suraj Mandir", "Prakash Mandir", "Chandra Mandir"], c: 0, e: "Ratan Mandir is known for its glass and gemstone work." },
+    { q: "What is the 4th floor called?", a: ["Prakash Mandir", "Hawa Mandir", "Vichitra Mandir", "Sharad Mandir"], c: 0, e: "Prakash Mandir (Temple of Light) has open terraces on both sides." },
+    { q: "Hawa Mahal was built for the royal ladies to follow...", a: ["Sati", "Purdah", "Yoga", "Hunting"], c: 1, e: "The Purdah system required women to remain hidden from public view." },
+    { q: "Is Hawa Mahal built on a high foundation?", a: ["Yes", "No, it's at street level", "It is on a hill", "It is floating"], c: 1, e: "It stands directly on the main street of the old city." },
+    { q: "Which European style does Hawa Mahal's cooling resemble?", a: ["Air conditioning", "Passive cooling", "Geothermal", "Radiant heat"], c: 1, e: "It is a world-class example of passive cooling architecture." },
+    { q: "How many windows are on the front side?", a: ["100", "500", "953", "1200"], c: 2, e: "There are 953 tiny windows (Jharokhas)." },
+    { q: "Is there a museum inside Hawa Mahal?", a: ["Yes", "No", "Only for the Royal family", "Only on Sundays"], c: 0, e: "Yes, there is an archaeological museum in the courtyard." },
+
+    // JANTAR MANTAR QUESTIONS (26-50)
+    { q: "Who built the Jantar Mantar in Jaipur?", a: ["Maharaja Jai Singh II", "Akbar", "Shah Jahan", "Sawai Pratap Singh"], c: 0, e: "Maharaja Sawai Jai Singh II, a scholar of astronomy, built it." },
+    { q: "What does the name 'Jantar Mantar' mean?", a: ["Magic Tricks", "Calculation Instruments", "Time Travel", "Star Palace"], c: 1, e: "It is derived from Sanskrit 'Yantra' (instrument) and 'Mantra' (formula/calculation)." },
+    { q: "The Jantar Mantar is a collection of how many instruments?", a: ["5", "12", "19", "50"], c: 2, e: "There are 19 major astronomical instruments in the complex." },
+    { q: "Which is the largest instrument at Jantar Mantar?", a: ["Samrat Yantra", "Jai Prakash Yantra", "Ram Yantra", "Nadivalaya"], c: 0, e: "The Vrihat Samrat Yantra is the world's largest stone sundial." },
+    { q: "How accurate is the Samrat Yantra sundial?", a: ["Within 1 hour", "Within 10 minutes", "Within 2 seconds", "Within 1 second"], c: 2, e: "It can tell the local time with an accuracy of 2 seconds." },
+    { q: "Why did Jai Singh II build stone instruments instead of metal?", a: ["Metal was too expensive", "Stone is more stable and accurate", "Metal was not available", "Stone looks better"], c: 1, e: "Metal expands and contracts with heat, making it less accurate than masonry." },
+    { q: "What is the purpose of the 'Jai Prakash Yantra'?", a: ["To measure wind", "To map the position of stars", "To tell the date", "To predict rain"], c: 1, e: "These hemispherical bowls are used to map the coordinates of celestial bodies." },
+    { q: "The 'Ram Yantra' is used to measure what?", a: ["Weight", "Altitude and Azimuth", "Temperature", "Moon phases"], c: 1, e: "It consists of two tall circular structures used to measure the height of stars." },
+    { q: "In which year was the Jaipur Jantar Mantar completed?", a: ["1734", "1800", "1650", "1901"], c: 0, e: "It was completed in 1734." },
+    { q: "How many Jantar Mantars were built in India in total?", a: ["1", "3", "5", "7"], c: 2, e: "Jai Singh II built five: Jaipur, Delhi, Ujjain, Varanasi, and Mathura." },
+    { q: "Which is the largest Jantar Mantar among the five?", a: ["Delhi", "Varanasi", "Jaipur", "Ujjain"], c: 2, e: "The Jaipur observatory is the largest and best-preserved." },
+    { q: "What is the 'Rashivalaya Yantra' used for?", a: ["Predicting rainfall", "Zodiac sign measurements", "Measuring solar eclipses", "Telling the lunar month"], c: 1, e: "It consists of 12 instruments, one for each sign of the Zodiac." },
+    { q: "The shadow of the Samrat Yantra moves at a speed of...", a: ["1 cm per minute", "1 mm per second", "6 cm per minute", "It doesn't move"], c: 2, e: "The shadow moves at a visible speed of roughly 1mm per second or 6cm per minute." },
+    { q: "What is the 'Digamsha Yantra' used for?", a: ["Calculating azimuth", "Telling the day", "Looking at the sun", "Measuring humidity"], c: 0, e: "It is a pillar in the middle of two concentric walls to find the azimuth of the sun." },
+    { q: "What shape are the 'Jai Prakash' bowls?", a: ["Square", "Cylindrical", "Hemispherical", "Pyramidal"], c: 2, e: "They are mirror images of the sky in a bowl shape." },
+    { q: "Why are the instruments painted white or yellow?", a: ["For decoration", "To make shadows more visible", "To reflect heat", "By accident"], c: 1, e: "Light colors provide a high-contrast background for the shadows." },
+    { q: "Is Jantar Mantar still functional today?", a: ["No, it's just a park", "Yes, it still gives accurate readings", "Only the sundial works", "It works only at night"], c: 1, e: "The instruments are still used today by astronomers and for calculating Vedic horoscopes." },
+    { q: "What is the gnomon of the Samrat Yantra?", a: ["A telescope", "The central triangular wall", "A decorative statue", "The stairs"], c: 1, e: "The gnomon is the giant triangular wall whose shadow falls on the curved scales." },
+    { q: "How many stairs are on the Samrat Yantra?", a: ["None", "About 10", "Over 100", "Exactly 50"], c: 2, e: "There are stairs leading to the top, though they are usually closed to the public." },
+    { q: "Which instrument measures the Sun's declination?", a: ["Dakshin Bhitti", "Ram Yantra", "Samrat Yantra", "All of these"], c: 0, e: "The Dakshin Bhitti is a wall instrument that measures the meridian altitude." },
+    { q: "What celestial body did Jai Singh II focus on most?", a: ["Mars", "The Sun", "Jupiter", "Venus"], c: 1, e: "Solar position was crucial for timekeeping and the calendar." },
+    { q: "What material covers the scales of the instruments?", a: ["Marble", "Iron", "Gold", "Wood"], c: 0, e: "The scales are carved into marble for durability and precision." },
+    { q: "Jantar Mantar shows a mix of Indian and ____ astronomy.", a: ["Chinese", "Islamic/Persian", "Mayan", "Modern American"], c: 1, e: "Jai Singh studied Islamic astronomical tables (Zij) to perfect his designs." },
+    { q: "What is the 'Chakra Yantra' used for?", a: ["Measuring angles of stars", "Tracking the North Star", "Determining the time", "Measuring planetary distance"], c: 0, e: "It measures the declination and hour angle of celestial bodies." },
+    { q: "Which tool is essentially two hemispherical bowls?", a: ["Kapala Yantra", "Ram Yantra", "Jai Prakash Yantra", "Unnatamsha Yantra"], c: 2, e: "The Jai Prakash Yantra uses two bowls to allow observers to walk inside and take measurements." }
+];
+
+let currentIdx = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = questions[currentIdx];
+    document.getElementById("progress").innerText = `Question ${currentIdx + 1} of 50`;
+    document.getElementById("question-text").innerText = q.q;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    
+    q.a.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(i);
+        optionsDiv.appendChild(btn);
+    });
+    
+    document.getElementById("explanation-box").style.display = "none";
+    document.getElementById("next-btn").style.display = "none";
+}
+
+function selectOption(idx) {
+    const q = questions[currentIdx];
+    const expBox = document.getElementById("explanation-box");
+    const btns = document.getElementsByClassName("option");
+    
+    for(let b of btns) b.disabled = true;
+    
+    if(idx === q.c) {
+        expBox.className = "explanation correct";
+        expBox.innerHTML = "<strong>Correct!</strong> " + q.e;
+        score++;
+    } else {
+        expBox.className = "explanation wrong";
+        expBox.innerHTML = `<strong>Incorrect.</strong> The answer is ${q.a[q.c]}. <br> ${q.e}`;
+    }
+    
+    expBox.style.display = "block";
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+    currentIdx++;
+    if(currentIdx < questions.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("quiz-box").innerHTML = `<h2>Quiz Finished!</h2><h3>Your final score: ${score} / 50</h3><button class="next-btn" style="float:none; display:block; margin:20px auto;" onclick="location.reload()">Try Again</button>`;
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
